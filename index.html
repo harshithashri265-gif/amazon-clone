@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Amazon Clone – Product → Brand → Cart</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#eaeded;
+  margin:0;
+  padding:0;
+}
+header{
+  background:#131921;
+  color:#fff;
+  padding:15px 20px;
+  font-size:22px;
+}
+.container{padding:20px}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px;
+}
+.card{
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.15);
+  transition:transform .2s;
+}
+.card:hover{transform:scale(1.03)}
+.card img{
+  width:100%;
+  height:170px;
+  object-fit:contain;
+}
+.card h3{margin:10px 0 5px}
+
+#brandBox,#cartBox{
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+  max-width:700px;
+  margin:30px auto;
+  box-shadow:0 4px 10px rgba(0,0,0,.15);
+  display:none;
+}
+.brand{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #ddd;
+  padding:10px 0;
+}
+button{
+  background:#f0c14b;
+  border:1px solid #a88734;
+  padding:6px 14px;
+  border-radius:6px;
+  cursor:pointer;
+}
+button:hover{background:#ddb347}
+.total{
+  margin-top:10px;
+  font-size:18px;
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>Amazon Clone</header>
+<div class="container">
+
+<!-- Product Listing -->
+<div class="products" id="productList"></div>
+
+<!-- Brand Selection -->
+<div id="brandBox">
+  <h2 id="brandTitle"></h2>
+  <div id="brandList"></div>
+</div>
+
+<!-- Cart -->
+<div id="cartBox">
+  <h2>🛒 Your Cart</h2>
+  <ul id="cartItems"></ul>
+  <div class="total" id="totalPrice"></div>
+</div>
+
+</div>
+
+<script>
+const products = [
+  {
+    name: 'Laptop',
+    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
+    brands: [
+      { brand: 'Dell', price: 55000 },
+      { brand: 'HP', price: 58000 },
+      { brand: 'Lenovo', price: 52000 }
+    ]
+  },
+  {
+    name: 'Mobile Phone',
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+    brands: [
+      { brand: 'Samsung', price: 25000 },
+      { brand: 'Redmi', price: 20000 },
+      { brand: 'Realme', price: 18000 }
+    ]
+  },
+  {
+    name: 'Smart TV',
+    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80',
+    brands: [
+      { brand: 'Sony', price: 45000 },
+      { brand: 'LG', price: 42000 },
+      { brand: 'Samsung', price: 40000 }
+    ]
+  },
+  {
+    name: 'Washing Machine',
+    image: 'https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=800&q=80',
+    brands: [
+      { brand: 'IFB', price: 30000 },
+      { brand: 'Bosch', price: 32000 },
+      { brand: 'LG', price: 29000 }
+    ]
+  },
+];
+
+const productList = document.getElementById('productList');
+const brandBox = document.getElementById('brandBox');
+const brandTitle = document.getElementById('brandTitle');
+const brandList = document.getElementById('brandList');
+const cartItems = document.getElementById('cartItems');
+const totalPriceEl = document.getElementById('totalPrice');
+
+let cart = [];
+
+products.forEach(product => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<img src="${product.image}"><h3>${product.name}</h3>`;
+  card.onclick = () => showBrands(product);
+  productList.appendChild(card);
+});
+
+function showBrands(product) {
+  brandBox.style.display = 'block';
+  brandTitle.innerText = product.name + ' - Available Brands';
+  brandList.innerHTML = '';
+
+  product.brands.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'brand';
+    div.innerHTML = `<span>${b.brand} - ₹${b.price}</span> <button>Add to Cart</button>`;
+    div.querySelector('button').onclick = () => addToCart(product.name, b);
+    brandList.appendChild(div);
+  });
+}
+
+function addToCart(productName, brand) {
+  cart.push({ product: productName, brand: brand.brand, price: brand.price });
+  updateCart();
+}
+
+function updateCart() {
+  document.getElementById('cartBox').style.display = 'block';
+  cartItems.innerHTML = '';
+  let total = 0;
+
+  cart.forEach(item => {
+    const li = document.createElement('li');
+    li.innerText = `${item.product} (${item.brand}) - ₹${item.price}`;
+    cartItems.appendChild(li);
+    total += item.price;
+  });
+
+  totalPriceEl.innerText = 'Total: ₹' + total;
+}
+</script>
+</body>
+</html>
